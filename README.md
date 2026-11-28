@@ -3,6 +3,14 @@
 
 由于两年没有更新，于是我从作者仓库克隆并使用 Codex 进行了三开，复刻版修复了上海燃气 `PD` 公司代码写死、多户号数据错位，以及 HA 中费用和用量对应错误的问题；也修正了 HA 请求格式和错误处理。当前版本已移除支付宝、微信打赏码和 README 中的展示，并新增[上海燃气专用运行说明](docs/SHANGHAI_GAS.md)。9 项模拟测试通过。
 
+### 最近更新（2026-11-28）
+
+- **Python 镜像升级：**默认 Dockerfile 和备用构建文件改用 Python 3.12，更新了 NumPy、Pillow、ONNX Runtime 等依赖；Compose 默认在本地构建 `sgcc_sh_ebilling:python312` 镜像。`.dockerignore` 排除 `.env` 和数据文件，避免将它们发送到构建上下文。
+- **本地计算燃气密码：**运行 `python3 tools/md5_password.py`（Windows 可用 `py .\tools\md5_password.py`），按提示输入密码，终端不会回显；脚本在本机计算接口要求的 MD5 值，不联网、不写入文件。MD5 仅用于兼容燃气接口。
+- **验证情况：**已在 ARM64 主机上成功构建 Python 3.12 镜像，完成依赖检查、项目模块导入、OCR 初始化及离线 Chromium/Selenium 启动测试；尚未使用该新镜像测试真实账号登录。
+
+更新仓库不会自动替换正在运行的容器。需要使用新镜像时，在仓库目录执行 `docker compose build --pull`，然后执行 `docker compose up -d`；请先确认本地 `.env` 与挂载配置适用于该项目。
+
 ### 上海供水接入
 
 上海供水集成以 Git 子模块引用[原作者项目](https://github.com/sunflyonbed/ha-sh-water)，需要初始化子模块并安装到 Home Assistant。操作步骤见[上海供水接入说明](tools/shanghai_water/README.md)。
