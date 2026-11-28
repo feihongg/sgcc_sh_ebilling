@@ -11,3 +11,15 @@ docker compose run --rm -e SHGAS_RUN_ONCE=true app python3 shgas_main.py
 持续运行时可单独配置一个 Compose 服务，并将命令设为 `python3 shgas_main.py`。原服务仍使用 `python3 main.py`。入口需要上海燃气手机号、MD5 密码、Home Assistant 地址及长期访问令牌等配置。
 
 此入口跳过国网专用的浏览器和验证码初始化；实际设备仍需使用与架构兼容的 Docker 镜像。请勿把示例配置替换成个人凭据后提交到仓库。
+
+本地生成 `SHRQ_PASSWORD`：
+
+```powershell
+py .\tools\md5_password.py
+```
+
+Linux/macOS 使用 `python3 tools/md5_password.py`。脚本在本机隐藏输入，
+只输出 UTF-8 MD5 摘要，不联网、不写文件，也不接受命令行密码参数；把输出的
+32 位十六进制值手动填入 `.env`。上海供水集成仍填写原始密码。
+
+

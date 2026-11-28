@@ -1,35 +1,38 @@
-FROM python:3.9-bullseye as build
+# Python 3.12 on Debian Bookworm.  The official tag is multi-platform
+# (linux/amd64 and linux/arm64); rebuilding with --pull picks up the latest
+# Python 3.12 patch release and Debian security metadata.
+FROM python:3.12-slim-bookworm AS build
 
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+ARG TARGETARCH
+ARG VERSION=v1.5.0
+ENV VERSION=${VERSION}
 
 WORKDIR /app
 
-# COPY scripts/* /app/
+# Chromium is used by the State Grid browser client.  Debian Bookworm ships
+# chromium/chromium-driver for both amd64 and arm64; keep the install in one
+# layer and remove apt metadata so it is not retained in the image.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        chromium \
+        chromium-driver \
+        tzdata; \
+    rm -rf /var/lib/apt/lists/*
+
 COPY ./requirements.txt /tmp/requirements.txt
 
-RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list \
-    && apt-get --allow-releaseinfo-change update \
-    && apt-get install -y --no-install-recommends jq chromium chromium-driver tzdata\
-    && ln -fs /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
-    && dpkg-reconfigure --frontend noninteractive tzdata \
-    && rm -rf /var/lib/apt/lists/*  \
-    && apt-get clean
+RUN set -eux; \
+    python -m pip install --upgrade pip; \
+    python -m pip install --no-cache-dir -r /tmp/requirements.txt; \
+    rm -f /tmp/requirements.txt
 
-RUN cd /tmp \
-    && pip config --global set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple \
-    && pip config --global set install.trusted-host pypi.tuna.tsinghua.edu.cn \
-    && python3 -m pip install --upgrade pip \
-    && PIP_ROOT_USER_ACTION=ignore pip install onnxruntime==1.17.3 \
-    && PIP_ROOT_USER_ACTION=ignore pip install \
-    --disable-pip-version-check \
-    --no-cache-dir \
-    -r requirements.txt \
-    && rm -rf /tmp/* \
-    && pip cache purge \
-    && rm -rf /var/lib/apt/lists/* \
-    && rm -rf /var/log/*
-
-ENV LANG C.UTF-8
+ENV LANG=C.UTF-8 TZ=Asia/Shanghai SETUPTOOLS_USE_DISTUTILS=local
 
 CMD ["python"]

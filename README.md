@@ -101,7 +101,34 @@ cp example.env .env
 vim .env
 ```
 
-参考以下文件编写.env文件
+参考以下文件编写.env文件。
+
+#### 本地计算上海燃气密码
+
+上海燃气接口要求的是原始密码的 UTF-8 MD5 摘要。当前入口会在
+`scripts/shgas_main.py` 中校验 `SHRQ_PASSWORD` 必须是 32 位十六进制值，
+再把该值传给上游 `scripts/data_fetcher.py` 的 `pwd` 字段；上游
+`xudingjun3131/sgcc_shgas_veolia` 的 `main` 分支提交
+`54fd8af1f6d653a69281bdbab3d99c0fab972e42` 采用同一请求流程，运行时不会再
+替你计算摘要。
+
+在仓库根目录直接运行本地脚本：
+
+```powershell
+py .\tools\md5_password.py
+# 如果 Windows 没有 py 启动器：
+python .\tools\md5_password.py
+```
+
+```bash
+python3 tools/md5_password.py
+```
+
+脚本会通过隐藏输入提示读取密码，只在终端输出 MD5 摘要，不写文件、不联网、
+不接受命令行密码参数。复制输出的 32 位摘要到本机 `.env` 的
+`SHRQ_PASSWORD`，然后按正常流程启动容器。不要把明文密码粘贴到命令行、
+聊天记录或仓库文件中。上海供水集成的配置页面仍填写原始密码，不使用这里的
+MD5 值。
 
 ```bash
 ### 以下项都需要修改
@@ -113,7 +140,10 @@ PASSWORD="xxxx"
 
 ## 上海燃气数据
 SHRQ_PHONE_NUMBER=177xxxxxxxx
-# 上海燃气的密码需要md5加密以下，可以在https://www.jyshare.com/crypto/md5/上面操作，复制密文即可，terminal可以使用 echo -n "password" | md5sum | awk '{print $1}'
+# 上海燃气密码请使用仓库内 tools/md5_password.py 在本机计算（输入时不会回显）
+# Windows PowerShell: py .\tools\md5_password.py（若无 py，可用 python .\tools\md5_password.py）
+# Linux/macOS: python3 tools/md5_password.py
+# 将脚本输出的 32 位十六进制摘要手动填入 SHRQ_PASSWORD；不要把明文放进命令行或脚本
 SHRQ_PASSWORD=7basca5fb8aascas6easc9b2ed996d67   
 
 ## 浦东威立雅账号ID，使用列表形式填写。一个就['xxxxxxxxx']
@@ -159,21 +189,18 @@ PUSHPLUS_TOKEN=xxxxxxx,xxxxxxx,xxxxxxx
 
 4. 运行
 
-  新的镜像多了ddddocr验证码包，可以自己参考Dockerfile制作一个
-
-  image: xudingjun3131/sgcc_shgas_veolia:v1.0
+  使用仓库中的 Dockerfile 本地构建 Python 3.12 镜像。首次构建需要下载基础镜像和依赖。
 
 ```bash
-docker compose up -d 
+docker compose up -d --build
 ```
 
 5. 更新容器及其代码
 
 ```bash
-docker compose down # 删除容器 
-docker compose pull # 更新镜像
-git pull --tags origin master:master	#更新代码，代码不在容器中，所以要手动更新
-docker compose up # 重新运行
+git pull --ff-only
+docker compose build --pull
+docker compose up -d
 ```
 
 6. 运行成功应该显示如下日志：
@@ -403,4 +430,5 @@ sensor:
 > 原作者：[https://github.com/ARC-MX/sgcc_electricity_new](https://github.com/ARC-MX/sgcc_electricity_new)
 >
 > 更早原作者：[https://github.com/louisslee/sgcc_electricity](https://github.com/louisslee/sgcc_electricity)，原始[README_origin.md](归档/README_origin.md)。
+
 

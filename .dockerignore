@@ -1,0 +1,4 @@
+# Only the dependency list is needed to build the image. Runtime scripts are
+# mounted by Compose; private configuration and data must not enter the context.
+*
+!requirements.txt

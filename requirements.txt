@@ -1,10 +1,16 @@
-requests==2.31.0
-selenium==4.5.0
-schedule==1.1.0
-Pillow==9.2.0
-undetected_chromedriver==3.4.7
-onnxruntime==1.17.3
-numpy==1.24.3
+# Python 3.12-compatible baseline for linux/amd64 and
+# linux/arm64.  ddddocr 1.5.6 declares Python <3.13 and pulls these runtime
+# dependencies; pinning them avoids an accidental NumPy 2/OpenCV change while
+# retaining the existing OCR behavior.
+requests==2.32.5
+selenium==4.34.2
+schedule==1.2.1
+Pillow==10.4.0
+undetected_chromedriver==3.5.5
+onnxruntime==1.26.0
+numpy==1.26.4
 python-dotenv~=1.0.1
 pytesseract~=0.3.13
-ddddocr~=1.5.6
+ddddocr==1.5.6
+opencv-python-headless==4.10.0.84
+setuptools>=69,<81

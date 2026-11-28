@@ -1,23 +1,26 @@
+# Build the project image locally with Python 3.12.
 version: "3"
 
 services:
   app:
     env_file:
       - .env
-    image: xudingjun3131/sgcc_shgas_veolia:v1.0
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: python312
+    image: sgcc_sh_ebilling:python312
     container_name: sgcc_shgas_veolia
     networks:
-      sgcc_network:
+      - sgcc_network
     environment:
       - SET_CONTAINER_TIMEZONE=true
       - CONTAINER_TIMEZONE=Asia/Shanghai
     restart: unless-stopped
     volumes:
       - ./scripts:/app
-    command: python3 main.py 
+    command: python3 main.py
 
 networks:
   sgcc_network:
